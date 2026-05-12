@@ -1,0 +1,13 @@
+target/
+*.log
+
+# Local test server/runtime files
+server/
+run/
+
+# IDE files
+.idea/
+*.iml
+.classpath
+.project
+.settings/

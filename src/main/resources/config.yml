@@ -1,0 +1,32 @@
+# Empty enabled-worlds means TrailSense tracks every world.
+tracking:
+  enabled-worlds: []
+  grid-size-chunks: 4
+  activity:
+    travel: true
+    dwell: true
+    build: true
+    mine: true
+    container: true
+    death: true
+
+sampling:
+  dwell-interval-seconds: 30
+  min-seconds-between-travel-records: 5
+
+weights:
+  travel: 1
+  dwell: 3
+  build: 8
+  mine: 5
+  container: 6
+  death: 4
+
+storage:
+  flush-interval-seconds: 60
+
+performance:
+  ignore-creative-spectator: false
+
+privacy:
+  track-player-breakdown: true

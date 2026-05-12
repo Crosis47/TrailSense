@@ -1,0 +1,31 @@
+name: TrailSense
+version: @project.version@
+main: crosis47.minecraft.trailsense.TrailSensePlugin
+api-version: '1.21'
+description: World activity intelligence for Paper servers.
+author: crosis47
+
+commands:
+  trailsense:
+    description: View TrailSense activity reports and manage the plugin.
+    usage: /trailsense <top|inspect|player|reload>
+    aliases:
+      - tsense
+
+permissions:
+  trailsense.admin:
+    description: Full access to TrailSense commands.
+    default: op
+    children:
+      trailsense.inspect: true
+      trailsense.player: true
+      trailsense.reload: true
+  trailsense.inspect:
+    description: Inspect current-area and top-area activity reports.
+    default: op
+  trailsense.player:
+    description: View player activity reports.
+    default: op
+  trailsense.reload:
+    description: Reload TrailSense configuration.
+    default: op
