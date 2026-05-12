@@ -23,7 +23,23 @@ weights:
   death: 4
 
 storage:
+  # Options: sqlite, mysql
+  # Use mysql for MySQL-compatible servers, including MariaDB.
+  type: sqlite
   flush-interval-seconds: 60
+
+  sqlite:
+    file: trailsense.db
+
+  mysql:
+    host: localhost
+    port: 3306
+    database: trailsense
+    username: trailsense
+    password: ""
+    parameters: useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    create-database: true
+    table-prefix: ""
 
 performance:
   ignore-creative-spectator: false

@@ -1,7 +1,7 @@
 name: TrailSense
 version: @project.version@
 main: crosis47.minecraft.trailsense.TrailSensePlugin
-api-version: '1.21'
+api-version: '26.1.2'
 description: World activity intelligence for Paper servers.
 author: crosis47
 
