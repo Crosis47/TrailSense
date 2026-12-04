@@ -26,6 +26,22 @@ public final class CellActivityAccumulator {
         lastSeen = Math.max(lastSeen, timestamp);
     }
 
+    public void mergeFrom(CellActivityAccumulator other) {
+        if (other.scoreTotal() <= 0) {
+            return;
+        }
+
+        for (ActivityType activityType : ActivityType.values()) {
+            long score = other.score(activityType);
+            if (score > 0) {
+                activityScores.merge(activityType, score, Long::sum);
+            }
+        }
+        scoreTotal += other.scoreTotal();
+        firstSeen = Math.min(firstSeen, other.firstSeen());
+        lastSeen = Math.max(lastSeen, other.lastSeen());
+    }
+
     public String world() {
         return world;
     }

@@ -35,3 +35,5 @@ The plugin jar is created at `target/trailsense-0.1.0.jar`.
 TrailSense uses the JDBC drivers provided by Paper/server runtime and does not bundle database drivers. SQLite is the default. Set `storage.type` to `mysql` and fill in the matching connection section to use MySQL or a MySQL-compatible server such as MariaDB.
 
 MySQL table names use a configurable `table-prefix`, defaulting to blank. TrailSense can also create the configured MySQL database on startup when `create-database` is enabled.
+
+When switching `storage.type` between `sqlite` and `mysql`, TrailSense migrates existing aggregate data into the newly selected backend. Source data is copied into the target tables and the original storage is left intact.

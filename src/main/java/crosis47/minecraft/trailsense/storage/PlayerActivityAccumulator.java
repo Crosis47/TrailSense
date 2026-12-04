@@ -25,6 +25,18 @@ public final class PlayerActivityAccumulator {
         this.lastSeen = Math.max(lastSeen, timestamp);
     }
 
+    public void mergeFrom(PlayerActivityAccumulator other) {
+        if (other.scoreTotal() <= 0) {
+            return;
+        }
+
+        if (other.lastSeen() >= lastSeen) {
+            playerName = other.playerName();
+        }
+        scoreTotal += other.scoreTotal();
+        lastSeen = Math.max(lastSeen, other.lastSeen());
+    }
+
     public String playerUuid() {
         return playerUuid;
     }

@@ -20,6 +20,10 @@ public final class DailyActivityAccumulator {
         scoreTotal += score;
     }
 
+    public void mergeFrom(DailyActivityAccumulator other) {
+        scoreTotal += other.scoreTotal();
+    }
+
     public String activityDate() {
         return activityDate;
     }

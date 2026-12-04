@@ -19,7 +19,8 @@ public final class TrailSenseSettings {
     private final int dwellIntervalSeconds;
     private final int minSecondsBetweenTravelRecords;
     private final StorageSettings storageSettings;
-    private final boolean ignoreCreativeSpectator;
+    private final boolean ignoreCreative;
+    private final boolean ignoreSpectator;
     private final boolean trackPlayerBreakdown;
 
     private TrailSenseSettings(
@@ -30,7 +31,8 @@ public final class TrailSenseSettings {
             int dwellIntervalSeconds,
             int minSecondsBetweenTravelRecords,
             StorageSettings storageSettings,
-            boolean ignoreCreativeSpectator,
+            boolean ignoreCreative,
+            boolean ignoreSpectator,
             boolean trackPlayerBreakdown
     ) {
         this.enabledWorlds = enabledWorlds;
@@ -40,7 +42,8 @@ public final class TrailSenseSettings {
         this.dwellIntervalSeconds = dwellIntervalSeconds;
         this.minSecondsBetweenTravelRecords = minSecondsBetweenTravelRecords;
         this.storageSettings = storageSettings;
-        this.ignoreCreativeSpectator = ignoreCreativeSpectator;
+        this.ignoreCreative = ignoreCreative;
+        this.ignoreSpectator = ignoreSpectator;
         this.trackPlayerBreakdown = trackPlayerBreakdown;
     }
 
@@ -69,7 +72,8 @@ public final class TrailSenseSettings {
                 Math.max(5, config.getInt("sampling.dwell-interval-seconds", 30)),
                 Math.max(0, config.getInt("sampling.min-seconds-between-travel-records", 5)),
                 StorageSettings.from(plugin),
-                config.getBoolean("performance.ignore-creative-spectator", false),
+                config.getBoolean("performance.ignore-creative", false),
+                config.getBoolean("performance.ignore-spectator", false),
                 config.getBoolean("privacy.track-player-breakdown", true)
         );
     }
@@ -91,12 +95,16 @@ public final class TrailSenseSettings {
     }
 
     public boolean shouldTrackPlayer(Player player) {
-        if (!ignoreCreativeSpectator) {
+        if (!ignoreCreative && !ignoreSpectator) {
             return true;
         }
 
         GameMode gameMode = player.getGameMode();
-        return gameMode != GameMode.CREATIVE && gameMode != GameMode.SPECTATOR;
+        if (ignoreCreative && gameMode == GameMode.CREATIVE) {
+            return false;
+        }
+
+        return !ignoreSpectator || gameMode != GameMode.SPECTATOR;
     }
 
     public int gridSizeChunks() {

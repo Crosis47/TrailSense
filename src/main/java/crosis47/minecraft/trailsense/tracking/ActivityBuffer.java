@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.bukkit.entity.Player;
@@ -71,6 +72,59 @@ public final class ActivityBuffer {
             players.clear();
             days.clear();
             return batch;
+        }
+    }
+
+    public void restore(StorageBatch batch) {
+        if (batch.isEmpty()) {
+            return;
+        }
+
+        synchronized (lock) {
+            restoreCells(batch.cells());
+            restorePlayers(batch.players());
+            restoreDays(batch.days());
+        }
+    }
+
+    private void restoreCells(List<CellActivityAccumulator> restoredCells) {
+        for (CellActivityAccumulator cell : restoredCells) {
+            CellKey cellKey = new CellKey(cell.world(), cell.cellX(), cell.cellZ());
+            CellActivityAccumulator currentCell = cells.get(cellKey);
+            if (currentCell == null) {
+                cells.put(cellKey, cell);
+                continue;
+            }
+            currentCell.mergeFrom(cell);
+        }
+    }
+
+    private void restorePlayers(List<PlayerActivityAccumulator> restoredPlayers) {
+        for (PlayerActivityAccumulator player : restoredPlayers) {
+            PlayerCellKey playerCellKey = new PlayerCellKey(
+                    player.playerUuid(),
+                    player.world(),
+                    player.cellX(),
+                    player.cellZ()
+            );
+            PlayerActivityAccumulator currentPlayer = players.get(playerCellKey);
+            if (currentPlayer == null) {
+                players.put(playerCellKey, player);
+                continue;
+            }
+            currentPlayer.mergeFrom(player);
+        }
+    }
+
+    private void restoreDays(List<DailyActivityAccumulator> restoredDays) {
+        for (DailyActivityAccumulator day : restoredDays) {
+            DailyCellKey dailyCellKey = new DailyCellKey(day.activityDate(), day.world(), day.cellX(), day.cellZ());
+            DailyActivityAccumulator currentDay = days.get(dailyCellKey);
+            if (currentDay == null) {
+                days.put(dailyCellKey, day);
+                continue;
+            }
+            currentDay.mergeFrom(day);
         }
     }
 

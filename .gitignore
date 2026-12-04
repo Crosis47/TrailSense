@@ -1,4 +1,5 @@
 target/
+.mvn/repository/
 *.log
 
 # Local test server/runtime files

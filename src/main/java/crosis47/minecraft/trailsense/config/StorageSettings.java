@@ -1,6 +1,7 @@
 package crosis47.minecraft.trailsense.config;
 
 import java.nio.file.Path;
+import java.util.Objects;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -18,8 +19,12 @@ public record StorageSettings(
         boolean createDatabase
 ) {
     public static StorageSettings from(JavaPlugin plugin) {
+        StorageType type = StorageType.from(plugin.getConfig().getString("storage.type", "sqlite"));
+        return from(plugin, type);
+    }
+
+    public static StorageSettings from(JavaPlugin plugin, StorageType type) {
         FileConfiguration config = plugin.getConfig();
-        StorageType type = StorageType.from(config.getString("storage.type", "sqlite"));
         String remotePath = "storage." + type.name().toLowerCase();
 
         return new StorageSettings(
@@ -34,6 +39,22 @@ public record StorageSettings(
                 config.getString(remotePath + ".parameters", defaultParameters(type)),
                 type.isMysqlCompatible() ? config.getString(remotePath + ".table-prefix", "") : "",
                 type.isMysqlCompatible() && config.getBoolean(remotePath + ".create-database", true)
+        );
+    }
+
+    public StorageSettings withoutDatabaseCreation() {
+        return new StorageSettings(
+                type,
+                flushIntervalSeconds,
+                sqliteFile,
+                host,
+                port,
+                database,
+                username,
+                password,
+                parameters,
+                tablePrefix,
+                false
         );
     }
 
@@ -70,8 +91,20 @@ public record StorageSettings(
     }
 
     private String sqliteUrl(JavaPlugin plugin) {
-        Path databasePath = plugin.getDataFolder().toPath().resolve(sqliteFile).normalize();
-        return "jdbc:sqlite:" + databasePath.toAbsolutePath();
+        return "jdbc:sqlite:" + sqlitePath(plugin).toAbsolutePath();
+    }
+
+    public Path sqlitePath(JavaPlugin plugin) {
+        return plugin.getDataFolder().toPath().resolve(sqliteFile).normalize();
+    }
+
+    public boolean hasNonDefaultMysqlConnectionSettings() {
+        return type == StorageType.MYSQL
+                && (!Objects.equals(host, "localhost")
+                || port != 3306
+                || !Objects.equals(database, "trailsense")
+                || !Objects.equals(username, "trailsense")
+                || (password != null && !password.isBlank()));
     }
 
     private String remoteUrl(String protocol) {

@@ -8,6 +8,11 @@
 - Added configurable `sqlite` and `mysql` storage backends.
 - Added configurable MySQL table prefixes, defaulting to blank.
 - Added optional MySQL database creation on startup when the configured database does not exist.
+- Added automatic storage migration when switching between SQLite and MySQL.
+- Added config file versioning with automatic default-key backfill for future migrations.
+- Split the old creative/spectator tracking ignore option into separate `ignore-creative` and `ignore-spectator` settings.
+- Added JDBC connection validation and reconnect handling for stale MySQL connections.
+- Retained buffered activity for retry when a database flush fails.
 - Added grid-cell tracking for travel, dwell, build, mine, container, and death activity.
 - Added JDBC-backed aggregate storage with buffered async flushes.
 - Added `/trailsense top`, `/trailsense inspect`, `/trailsense player`, and `/trailsense reload`.

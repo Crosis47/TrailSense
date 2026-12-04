@@ -1,3 +1,5 @@
+config-version: 2
+
 # Empty enabled-worlds means TrailSense tracks every world.
 tracking:
   enabled-worlds: []
@@ -42,7 +44,8 @@ storage:
     table-prefix: ""
 
 performance:
-  ignore-creative-spectator: false
+  ignore-creative: false
+  ignore-spectator: true
 
 privacy:
   track-player-breakdown: true

@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -111,8 +112,12 @@ public final class ActivityTracker {
         try {
             storageService.flush(batch);
         } catch (SQLException exception) {
-            plugin.getLogger().severe("Failed to flush TrailSense activity: " + exception.getMessage());
-            exception.printStackTrace();
+            buffer.restore(batch);
+            plugin.getLogger().log(
+                    Level.SEVERE,
+                    "Failed to flush TrailSense activity; retained buffered activity for retry.",
+                    exception
+            );
         }
     }
 

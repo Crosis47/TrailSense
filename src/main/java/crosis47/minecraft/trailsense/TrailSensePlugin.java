@@ -1,9 +1,11 @@
 package crosis47.minecraft.trailsense;
 
 import crosis47.minecraft.trailsense.command.TrailSenseCommand;
+import crosis47.minecraft.trailsense.config.ConfigVersionManager;
 import crosis47.minecraft.trailsense.config.TrailSenseSettings;
 import crosis47.minecraft.trailsense.listener.ActivityListener;
 import crosis47.minecraft.trailsense.storage.JdbcStorageService;
+import crosis47.minecraft.trailsense.storage.StorageMigrationService;
 import crosis47.minecraft.trailsense.tracking.ActivityTracker;
 import java.sql.SQLException;
 import org.bukkit.command.PluginCommand;
@@ -19,7 +21,7 @@ public final class TrailSensePlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
+        ConfigVersionManager.apply(this);
         settings = TrailSenseSettings.from(this);
         try {
             storageService = createStorageService(settings);
@@ -55,7 +57,7 @@ public final class TrailSensePlugin extends JavaPlugin {
         if (activityTracker != null) {
             activityTracker.flushNow();
         }
-        reloadConfig();
+        ConfigVersionManager.apply(this);
         TrailSenseSettings newSettings = TrailSenseSettings.from(this);
         JdbcStorageService newStorageService;
         try {
@@ -100,6 +102,8 @@ public final class TrailSensePlugin extends JavaPlugin {
     private JdbcStorageService createStorageService(TrailSenseSettings settings) throws SQLException {
         JdbcStorageService service = new JdbcStorageService(this, settings.storageSettings());
         service.initialize();
+        new StorageMigrationService(this).migrateIfNeeded(settings.storageSettings(), service);
+        service.markActive(settings.storageSettings().type());
         getLogger().info("TrailSense storage initialized using " + settings.storageSettings().displayName() + ".");
         return service;
     }
